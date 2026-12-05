@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valorant Dükkan</title>
+<style>
+  :root {
+    --bg: #0f1923; --panel: #17232f; --panel2: #1f2d3a; --line: #2b3a48;
+    --text: #ece8e1; --muted: #8b978f; --accent: #ff4655; --ok: #4bd6a4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 18px 28px;
+           border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: .5px; text-transform: uppercase; }
+  header h1 span { color: var(--accent); }
+  header .spacer { flex: 1; }
+  .acct { color: var(--muted); font-size: 14px; }
+  .wallet { display: flex; gap: 14px; font-size: 14px; }
+  .wallet b { color: var(--text); }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px; }
+  button, .btn { background: var(--accent); color: #fff; border: 0; padding: 9px 18px;
+                 font: inherit; font-weight: 600; cursor: pointer; border-radius: 3px;
+                 text-decoration: none; display: inline-block; }
+  button.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
+  button:disabled { opacity: .5; cursor: default; }
+  .section-head { display: flex; align-items: baseline; gap: 12px; margin: 30px 0 14px; }
+  .section-head h2 { margin: 0; font-size: 17px; text-transform: uppercase; letter-spacing: .5px; }
+  .timer { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--c, var(--line));
+          border-radius: 4px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-height: 210px; }
+  .card .img { flex: 1; display: grid; place-items: center; min-height: 110px; }
+  .card .img img { max-width: 100%; max-height: 110px; object-fit: contain; }
+  .card .name { font-weight: 600; }
+  .card .meta { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+  .tier { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+  .tier img { width: 18px; height: 18px; }
+  .price { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .old { color: var(--muted); text-decoration: line-through; font-weight: 400; margin-right: 6px; }
+  .disc { background: var(--accent); color: #fff; font-size: 12px; padding: 1px 6px; border-radius: 2px; }
+  .bundle { grid-column: 1 / -1; min-height: 0; }
+  .bundle .img img { max-height: 200px; width: 100%; object-fit: cover; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+           padding: 26px 30px; max-width: 720px; margin: 20px auto; }
+  .panel h2 { margin-top: 0; }
+  ol { padding-left: 20px; } ol li { margin-bottom: 10px; }
+  code { background: var(--panel2); padding: 1px 6px; border-radius: 3px; }
+  textarea { width: 100%; min-height: 80px; background: var(--bg); color: var(--text);
+             border: 1px solid var(--line); border-radius: 3px; padding: 10px; font: 13px monospace; }
+  .err { color: #ff8a93; margin: 10px 0; white-space: pre-wrap; }
+  .note { color: var(--muted); font-size: 13px; }
+  .center { text-align: center; color: var(--muted); padding: 60px 0; }
+  a { color: #7fc8ff; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Valorant <span>Dükkan</span></h1>
+  <span class="acct" id="acct"></span>
+  <div class="spacer"></div>
+  <div class="wallet" id="wallet"></div>
+  <button class="ghost hidden" id="refreshBtn">Yenile</button>
+  <button class="ghost hidden" id="logoutBtn">Çıkış</button>
+</header>
+
+<main>
+  <div id="loading" class="center">Yükleniyor…</div>
+
+  <section id="login" class="panel hidden">
+    <h2>Riot hesabını bağla</h2>
+    <p class="note">Şifren bu uygulamaya hiç girilmez. Riot'un kendi sayfasında giriş yapar, oturum çerezlerini
+      buraya yapıştırırsın. Çerezler Windows hesabına bağlı olarak şifrelenip saklanır.</p>
+    <ol>
+      <li><a class="btn" href="{{LOGIN_URL}}" target="_blank" rel="noopener noreferrer">Riot'a giriş yap</a><br>
+        <span class="note">Girişte <b>“Oturumu açık tut”</b> kutusunu işaretle. Giriş bitince playvalorant.com'a yönlendirilirsin, normal.</span></li>
+      <li>Giriş yaptığın sekmede <code>F12</code> ile geliştirici araçlarını aç → <b>Network</b> (Ağ) sekmesine geç →
+        <b>Preserve log</b> (Günlüğü koru) kutusunu işaretle.</li>
+      <li><button type="button" class="ghost" id="copyUrlBtn">Giriş adresini kopyala</button><br>
+        Kopyalanan adresi, <b>F12'nin açık olduğu o sekmenin adres çubuğuna</b> yapıştırıp Enter'a bas.
+        Yeni sekme açma, yoksa istek listede görünmez. Bu kez şifre sormadan playvalorant.com'a geçer.</li>
+      <li>Network sekmesinde filtre olarak <b>All</b> (Tümü) seçili olsun. Üstteki <b>Filter</b> kutusuna
+        <code>authorize</code> yaz. Listede kalan <code>authorize?redirect_uri=…</code> isteğine tıkla →
+        <b>Headers</b> → <b>Request Headers</b> bölümündeki <code>cookie:</code> satırının <b>tamamını</b> kopyala
+        (<code>ssid=…; tdid=…; clid=…</code> gibi görünür).<br>
+        <span class="note">Satır yoksa: Preserve log işaretli mi diye bak, sonra adresi aynı sekmede tekrar aç.</span></li>
+      <li>Aşağıya yapıştır:</li>
+    </ol>
+    <textarea id="ssidInput" placeholder="ssid=...; tdid=...; clid=...; csid=... (Cookie satırının tamamı)" spellcheck="false" autocomplete="off"></textarea>
+    <div class="err" id="loginErr"></div>
+    <button id="saveBtn">Kaydet ve bağlan</button>
+    <p class="note">Bu çerezler şifren kadar hassastır: kimseyle paylaşma. Çıkış yapınca kayıtlı çerezler silinir.</p>
+  </section>
+
+  <section id="store" class="hidden">
+    <div class="err" id="storeErr"></div>
+    <div id="bundlesWrap">
+      <div class="section-head"><h2>Öne çıkan paket</h2></div>
+      <div class="grid" id="bundles"></div>
+    </div>
+    <div class="section-head"><h2>Günlük teklifler</h2><span class="timer" id="dailyTimer"></span></div>
+    <div class="grid" id="daily"></div>
+    <div id="nightWrap" class="hidden">
+      <div class="section-head"><h2>Gece Pazarı</h2><span class="timer" id="nightTimer"></span></div>
+      <div class="grid" id="night"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const TOKEN = "{{APP_TOKEN}}";
+const $ = id => document.getElementById(id);
+const timers = [];
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    ...opts,
+    headers: { "X-App-Token": TOKEN, "Content-Type": "application/json", ...(opts.headers || {}) },
+  });
+  let data = {};
+  try { data = await res.json(); } catch {}
+  if (!res.ok) { const e = new Error(data.error || `HTTP ${res.status}`); e.needLogin = data.needLogin; throw e; }
+  return data;
+}
+
+function show(id) {
+  for (const s of ["loading", "login", "store"]) $(s).classList.toggle("hidden", s !== id);
+  const inStore = id === "store";
+  $("refreshBtn").classList.toggle("hidden", !inStore);
+  $("logoutBtn").classList.toggle("hidden", !inStore);
+  if (!inStore) { $("acct").textContent = ""; $("wallet").textContent = ""; }
+}
+
+function el(tag, props = {}, children = []) {
+  const n = document.createElement(tag);
+  Object.assign(n, props);
+  for (const c of children) if (c != null) n.append(c);
+  return n;
+}
+const fmt = n => n == null ? "?" : n.toLocaleString("tr-TR");
+
+function fmtTime(sec) {
+  if (sec <= 0) return "yenilendi, sayfayı yenile";
+  const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600),
+        m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  const p = x => String(x).padStart(2, "0");
+  return (d ? `${d}g ` : "") + `${p(h)}:${p(m)}:${p(s)}`;
+}
+
+function startTimer(node, seconds) {
+  if (seconds == null) return;
+  const end = Date.now() + seconds * 1000;
+  const tick = () => node.textContent = "Kalan süre: " + fmtTime(Math.max(0, Math.round((end - Date.now()) / 1000)));
+  tick();
+  timers.push(setInterval(tick, 1000));
+}
+
+function card(item, extra) {
+  const c = el("div", { className: "card" });
+  if (item.color) c.style.setProperty("--c", item.color);
+  const img = el("div", { className: "img" });
+  if (item.icon) img.append(el("img", { src: item.icon, alt: item.name, loading: "lazy" }));
+  const tier = el("span", { className: "tier" });
+  if (item.tierIcon) tier.append(el("img", { src: item.tierIcon, alt: "" }));
+  if (item.tier) tier.append(item.tier);
+  const price = el("span", { className: "price" });
+  if (extra?.discounted != null) {
+    price.append(el("span", { className: "old", textContent: fmt(item.price) }),
+                 `${fmt(extra.discounted)} VP `, el("span", { className: "disc", textContent: `-%${extra.discount}` }));
+  } else price.textContent = `${fmt(item.price)} VP`;
+  c.append(img, el("div", { className: "name", textContent: item.name }),
+           el("div", { className: "meta" }, [tier, price]));
+  return c;
+}
+
+function render(d) {
+  timers.splice(0).forEach(clearInterval);
+  $("acct").textContent = `${d.account.name} · ${d.account.region.toUpperCase()}`;
+  $("wallet").replaceChildren(...Object.entries(d.balances).map(([k, v]) =>
+    el("span", {}, [el("b", { textContent: fmt(v) }), ` ${k}`])));
+
+  $("bundlesWrap").classList.toggle("hidden", !d.bundles.length);
+  $("bundles").replaceChildren(...d.bundles.map(b => {
+    const c = card(b); c.classList.add("bundle");
+    return c;
+  }));
+  $("daily").replaceChildren(...d.daily.items.map(i => card(i)));
+  startTimer($("dailyTimer"), d.daily.remaining);
+
+  $("nightWrap").classList.toggle("hidden", !d.night);
+  if (d.night) {
+    $("night").replaceChildren(...d.night.items.map(i => card(i, i)));
+    startTimer($("nightTimer"), d.night.remaining);
+  }
+}
+
+async function loadStore() {
+  $("storeErr").textContent = "";
+  $("refreshBtn").disabled = true;
+  try {
+    const d = await api("/api/store");
+    render(d);
+    show("store");
+  } catch (e) {
+    if (e.needLogin) { $("loginErr").textContent = e.message; show("login"); }
+    else { show("store"); $("storeErr").textContent = "Dükkan alınamadı: " + e.message; }
+  } finally { $("refreshBtn").disabled = false; }
+}
+
+$("saveBtn").onclick = async () => {
+  $("loginErr").textContent = "";
+  $("saveBtn").disabled = true;
+  try {
+    await api("/api/login", { method: "POST", body: JSON.stringify({ ssid: $("ssidInput").value }) });
+    $("ssidInput").value = "";
+    show("loading");
+    await loadStore();
+  } catch (e) {
+    $("loginErr").textContent = e.message;
+  } finally { $("saveBtn").disabled = false; }
+};
+
+$("copyUrlBtn").onclick = async () => {
+  const url = "{{LOGIN_URL}}";
+  try { await navigator.clipboard.writeText(url); }
+  catch { prompt("Adresi kopyala:", url); return; }
+  $("copyUrlBtn").textContent = "Kopyalandı ✓";
+  setTimeout(() => $("copyUrlBtn").textContent = "Giriş adresini kopyala", 2000);
+};
+
+$("refreshBtn").onclick = loadStore;
+$("logoutBtn").onclick = async () => {
+  if (!confirm("Kayıtlı oturum silinsin mi?")) return;
+  await api("/api/logout", { method: "POST" });
+  timers.splice(0).forEach(clearInterval);
+  show("login");
+};
+
+(async () => {
+  try {
+    const s = await api("/api/status");
+    if (s.hasSession) await loadStore(); else show("login");
+  } catch (e) { $("loginErr").textContent = e.message; show("login"); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Oturum ve gizli bilgiler: ASLA commit etme
+ssid.bin
+*.bin
+*.tmp
+cookies*.txt
+*.cookie
+.env
+.env.*
+
+# Sistem / editör
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.claude/
