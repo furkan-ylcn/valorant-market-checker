@@ -55,3 +55,7 @@ Güvenlik sonuçta senin Windows hesabına bağlıdır: hesabına erişebilen bi
 | `baslat.bat` | Tek tıkla başlatma |
 
 Skin isimleri ve görselleri topluluk tarafından sağlanan [valorant-api.com](https://valorant-api.com)'dan alınır.
+
+## Lisans
+
+[MIT](LICENSE)
